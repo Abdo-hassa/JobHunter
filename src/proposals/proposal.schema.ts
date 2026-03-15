@@ -3,7 +3,7 @@ import { HydratedDocument } from 'mongoose';
 
 export type ProposalDocument = HydratedDocument<Proposal>;
 
-@Schema({ timestamps: { createdAt: true, updatedAt: false } })
+@Schema({ timestamps: { createdAt: true, updatedAt: false }, toJSON: { virtuals: true }, toObject: { virtuals: true } })
 export class Proposal {
   @Prop({ required: true })
   userId: string;

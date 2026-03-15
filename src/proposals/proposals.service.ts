@@ -1,6 +1,6 @@
-import { Injectable, Logger, BadRequestException } from '@nestjs/common';
+import { Injectable, Logger, BadRequestException, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Error as MongooseError } from 'mongoose';
 import Anthropic from '@anthropic-ai/sdk';
 import { ConfigService } from '@nestjs/config';
 import { Proposal, ProposalDocument } from './proposal.schema';
@@ -162,9 +162,16 @@ Write ONLY the proposal text, no headers or labels.`;
   }
 
   async findOne(id: string, userId: string): Promise<ProposalDocument> {
-    const proposal = await this.proposalModel.findOne({ _id: id, userId }).exec();
-    if (!proposal) throw new BadRequestException('Proposal not found');
-    return proposal;
+    try {
+      const proposal = await this.proposalModel.findOne({ _id: id, userId }).exec();
+      if (!proposal) throw new NotFoundException('Proposal not found');
+      return proposal;
+    } catch (error) {
+      if (error instanceof MongooseError.CastError) {
+        throw new NotFoundException('Proposal not found');
+      }
+      throw error;
+    }
   }
 
   async delete(id: string, userId: string): Promise<void> {
