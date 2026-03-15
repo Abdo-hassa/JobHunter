@@ -3,24 +3,22 @@ import {
   NotFoundException,
   ConflictException,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
 import * as bcrypt from 'bcrypt';
-import { User } from './user.entity';
+import { User, UserDocument } from './user.schema';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 
 @Injectable()
 export class UsersService {
   constructor(
-    @InjectRepository(User)
-    private readonly usersRepository: Repository<User>,
+    @InjectModel(User.name)
+    private readonly userModel: Model<UserDocument>,
   ) {}
 
-  async create(createUserDto: CreateUserDto): Promise<User> {
-    const existing = await this.usersRepository.findOne({
-      where: { email: createUserDto.email },
-    });
+  async create(createUserDto: CreateUserDto): Promise<UserDocument> {
+    const existing = await this.userModel.findOne({ email: createUserDto.email }).exec();
     if (existing) {
       throw new ConflictException('Email already in use');
     }
@@ -28,34 +26,36 @@ export class UsersService {
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(createUserDto.password, salt);
 
-    const user = this.usersRepository.create({
+    const user = new this.userModel({
       ...createUserDto,
       password: hashedPassword,
     });
 
-    return this.usersRepository.save(user);
+    return user.save();
   }
 
-  async findAll(): Promise<User[]> {
-    return this.usersRepository.find({
-      select: ['id', 'email', 'fullName', 'title', 'skills', 'role', 'createdAt'],
-    });
+  async findAll(): Promise<UserDocument[]> {
+    return this.userModel
+      .find({}, 'email fullName title skills role createdAt')
+      .exec();
   }
 
-  async findOne(id: string): Promise<User> {
-    const user = await this.usersRepository.findOne({ where: { id } });
+  async findOne(id: string): Promise<UserDocument> {
+    const user = await this.userModel.findById(id).exec();
     if (!user) throw new NotFoundException('User not found');
     return user;
   }
 
-  async findByEmail(email: string): Promise<User | null> {
-    return this.usersRepository.findOne({ where: { email } });
+  async findByEmail(email: string): Promise<UserDocument | null> {
+    return this.userModel.findOne({ email }).exec();
   }
 
-  async update(id: string, updateUserDto: UpdateUserDto): Promise<User> {
-    const user = await this.findOne(id);
-    Object.assign(user, updateUserDto);
-    return this.usersRepository.save(user);
+  async update(id: string, updateUserDto: UpdateUserDto): Promise<UserDocument> {
+    const user = await this.userModel
+      .findByIdAndUpdate(id, updateUserDto, { new: true })
+      .exec();
+    if (!user) throw new NotFoundException('User not found');
+    return user;
   }
 
   async saveUpworkTokens(
@@ -63,14 +63,17 @@ export class UsersService {
     accessToken: string,
     refreshToken: string,
   ): Promise<void> {
-    await this.usersRepository.update(userId, {
-      upworkAccessToken: accessToken,
-      upworkRefreshToken: refreshToken,
-    });
+    await this.userModel
+      .findByIdAndUpdate(userId, {
+        upworkAccessToken: accessToken,
+        upworkRefreshToken: refreshToken,
+      })
+      .exec();
   }
 
-  sanitize(user: User): Omit<User, 'password' | 'upworkAccessToken' | 'upworkRefreshToken'> {
-    const { password, upworkAccessToken, upworkRefreshToken, ...sanitized } = user;
+  sanitize(user: UserDocument): Omit<UserDocument, 'password' | 'upworkAccessToken' | 'upworkRefreshToken'> {
+    const userObj = user.toObject();
+    const { password, upworkAccessToken, upworkRefreshToken, ...sanitized } = userObj as any;
     return sanitized;
   }
 }
