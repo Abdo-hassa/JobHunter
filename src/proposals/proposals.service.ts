@@ -1,13 +1,13 @@
-import { Injectable, Logger, BadRequestException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Injectable, Logger, BadRequestException, NotFoundException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Error as MongooseError } from 'mongoose';
 import Anthropic from '@anthropic-ai/sdk';
 import { ConfigService } from '@nestjs/config';
-import { Proposal } from './proposal.entity';
+import { Proposal, ProposalDocument } from './proposal.schema';
 import { GenerateProposalDto } from './dto/generate-proposal.dto';
 import { UpworkService, UpworkJob } from '../upwork/upwork.service';
 import { UsersService } from '../users/users.service';
-import { User } from '../users/user.entity';
+import { UserDocument } from '../users/user.schema';
 
 @Injectable()
 export class ProposalsService {
@@ -15,8 +15,8 @@ export class ProposalsService {
   private readonly anthropic: Anthropic;
 
   constructor(
-    @InjectRepository(Proposal)
-    private readonly proposalsRepository: Repository<Proposal>,
+    @InjectModel(Proposal.name)
+    private readonly proposalModel: Model<ProposalDocument>,
     private readonly configService: ConfigService,
     private readonly upworkService: UpworkService,
     private readonly usersService: UsersService,
@@ -29,7 +29,7 @@ export class ProposalsService {
   async generateProposal(
     userId: string,
     generateProposalDto: GenerateProposalDto,
-  ): Promise<Proposal> {
+  ): Promise<ProposalDocument> {
     const user = await this.usersService.findOne(userId);
 
     if (!user.upworkAccessToken) {
@@ -49,7 +49,7 @@ export class ProposalsService {
       generateProposalDto,
     );
 
-    const proposal = this.proposalsRepository.create({
+    const proposal = new this.proposalModel({
       userId,
       jobId: job.id,
       jobTitle: job.title,
@@ -60,11 +60,11 @@ export class ProposalsService {
       tone: generateProposalDto.tone || 'professional',
     });
 
-    return this.proposalsRepository.save(proposal);
+    return proposal.save();
   }
 
   private async generateWithClaude(
-    user: User,
+    user: UserDocument,
     job: UpworkJob,
     options: GenerateProposalDto,
   ): Promise<string> {
@@ -154,23 +154,28 @@ Write ONLY the proposal text, no headers or labels.`;
     }
   }
 
-  async findUserProposals(userId: string): Promise<Proposal[]> {
-    return this.proposalsRepository.find({
-      where: { userId },
-      order: { createdAt: 'DESC' },
-    });
+  async findUserProposals(userId: string): Promise<ProposalDocument[]> {
+    return this.proposalModel
+      .find({ userId })
+      .sort({ createdAt: -1 })
+      .exec();
   }
 
-  async findOne(id: string, userId: string): Promise<Proposal> {
-    const proposal = await this.proposalsRepository.findOne({
-      where: { id, userId },
-    });
-    if (!proposal) throw new BadRequestException('Proposal not found');
-    return proposal;
+  async findOne(id: string, userId: string): Promise<ProposalDocument> {
+    try {
+      const proposal = await this.proposalModel.findOne({ _id: id, userId }).exec();
+      if (!proposal) throw new NotFoundException('Proposal not found');
+      return proposal;
+    } catch (error) {
+      if (error instanceof MongooseError.CastError) {
+        throw new NotFoundException('Proposal not found');
+      }
+      throw error;
+    }
   }
 
   async delete(id: string, userId: string): Promise<void> {
     await this.findOne(id, userId);
-    await this.proposalsRepository.delete({ id, userId });
+    await this.proposalModel.deleteOne({ _id: id, userId }).exec();
   }
 }

@@ -1,98 +1,244 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# JobHunter - Upwork Proposal Generator
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A NestJS backend application that integrates with Upwork and Claude AI to automatically generate compelling freelance proposals.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Features
 
-## Description
+- **User Authentication** – JWT-based registration and login
+- **Upwork Integration** – OAuth 2.0 connection and job search via Upwork GraphQL API
+- **AI Proposal Generation** – Personalized proposals powered by Anthropic's Claude
+- **Proposal Management** – Save, list, and delete generated proposals
+- **Role-Based Access Control** – USER and ADMIN roles
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Tech Stack
 
-## Project setup
+- **Framework:** NestJS 11 (TypeScript)
+- **Database:** MongoDB with Mongoose
+- **Authentication:** Passport.js + JWT
+- **AI:** Anthropic Claude API (`claude-opus-4-6`)
+- **HTTP Client:** Axios
 
-```bash
-$ npm install
-```
+---
 
-## Compile and run the project
+## Prerequisites
 
-```bash
-# development
-$ npm run start
+- **Node.js** v18 or higher
+- **npm** v9 or higher
+- **MongoDB** v6 or higher (local or cloud, e.g. MongoDB Atlas)
+- **Anthropic API Key** – from [console.anthropic.com](https://console.anthropic.com)
+- **Upwork Developer Account** – for OAuth credentials (optional, needed for proposal generation)
 
-# watch mode
-$ npm run start:dev
+---
 
-# production mode
-$ npm run start:prod
-```
+## Getting Started
 
-## Run tests
+### 1. Clone the repository
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+git clone <repository-url>
+cd JobHunter
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### 2. Install dependencies
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm install
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### 3. Configure environment variables
 
-## Resources
+Copy the example environment file and fill in your values:
 
-Check out a few resources that may come in handy when working with NestJS:
+```bash
+cp .env.example .env
+```
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+Edit `.env`:
 
-## Support
+```env
+# App
+PORT=3000
+NODE_ENV=development
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+# JWT
+JWT_SECRET=your-super-secret-jwt-key-change-in-production
+JWT_EXPIRES_IN=7d
 
-## Stay in touch
+# Upwork API (OAuth 2.0)
+UPWORK_CLIENT_ID=your-upwork-client-id
+UPWORK_CLIENT_SECRET=your-upwork-client-secret
+UPWORK_CALLBACK_URL=http://localhost:3000/api/v1/upwork/callback
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+# Anthropic Claude API
+ANTHROPIC_API_KEY=your-anthropic-api-key
 
-## License
+# Database (MongoDB)
+MONGODB_URI=mongodb://localhost:27017/jobhunter
+```
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+> **MongoDB Atlas (cloud):** Replace `MONGODB_URI` with your Atlas connection string:
+> ```
+> MONGODB_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/jobhunter
+> ```
+
+### 4. Start MongoDB (local)
+
+If you are running MongoDB locally:
+
+```bash
+# macOS (Homebrew)
+brew services start mongodb-community
+
+# Ubuntu / Debian
+sudo systemctl start mongod
+
+# Docker
+docker run -d -p 27017:27017 --name mongodb mongo:latest
+```
+
+### 5. Run the application
+
+```bash
+# Development (hot-reload)
+npm run start:dev
+
+# Production
+npm run build
+npm run start:prod
+```
+
+The API will be available at `http://localhost:3000/api/v1`.
+
+---
+
+## API Endpoints
+
+### Health Check
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/v1/` | Application health check |
+
+### Authentication
+
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/v1/auth/register` | Register a new user |
+| POST | `/api/v1/auth/login` | Login and receive JWT token |
+
+**Register example:**
+```json
+POST /api/v1/auth/register
+{
+  "email": "user@example.com",
+  "password": "password123",
+  "fullName": "Jane Doe",
+  "title": "Full Stack Developer",
+  "skills": ["TypeScript", "Node.js", "React"],
+  "hourlyRate": 75
+}
+```
+
+**Login example:**
+```json
+POST /api/v1/auth/login
+{
+  "email": "user@example.com",
+  "password": "password123"
+}
+```
+
+Response includes `access_token` — use it as `Authorization: Bearer <token>` for all protected routes.
+
+### Users (JWT required)
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/v1/users/profile` | Get current user profile |
+| PUT | `/api/v1/users/profile` | Update current user profile |
+| GET | `/api/v1/users` | List all users (Admin only) |
+| GET | `/api/v1/users/:id` | Get user by ID |
+| PUT | `/api/v1/users/:id` | Update user by ID |
+
+### Upwork Integration (JWT required)
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/v1/upwork/connect` | Redirect to Upwork OAuth |
+| GET | `/api/v1/upwork/callback` | Handle OAuth callback |
+| GET | `/api/v1/upwork/jobs?query=...` | Search Upwork jobs |
+| GET | `/api/v1/upwork/jobs/:jobId` | Get job details |
+
+### Proposals (JWT required)
+
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | `/api/v1/proposals/generate` | Generate AI proposal |
+| GET | `/api/v1/proposals` | List user proposals |
+| GET | `/api/v1/proposals/:id` | Get proposal by ID |
+| DELETE | `/api/v1/proposals/:id` | Delete a proposal |
+
+**Generate proposal example:**
+```json
+POST /api/v1/proposals/generate
+{
+  "jobId": "~01234567890abcdef",
+  "bidAmount": 500,
+  "tone": "professional",
+  "additionalContext": "I have built 3 similar e-commerce platforms."
+}
+```
+
+---
+
+## Running Tests
+
+```bash
+# Unit tests
+npm run test
+
+# Unit tests with watch mode
+npm run test:watch
+
+# Test coverage report
+npm run test:cov
+
+# End-to-end tests
+npm run test:e2e
+```
+
+---
+
+## Project Structure
+
+```
+src/
+├── auth/               # Authentication (register, login, JWT strategies)
+├── common/             # Guards, decorators
+├── proposals/          # Proposal generation and management
+│   ├── proposal.schema.ts   # Mongoose schema
+│   └── proposals.service.ts # Business logic + Claude AI integration
+├── upwork/             # Upwork OAuth and job search
+├── users/              # User management
+│   └── user.schema.ts       # Mongoose schema
+├── app.module.ts       # Root module (MongoDB connection)
+└── main.ts             # Application entry point
+```
+
+---
+
+## Environment Variables Reference
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `PORT` | No | Server port (default: 3000) |
+| `NODE_ENV` | No | Environment: `development` or `production` |
+| `JWT_SECRET` | Yes | Secret key for signing JWT tokens |
+| `JWT_EXPIRES_IN` | No | JWT expiry duration (default: `7d`) |
+| `MONGODB_URI` | Yes | MongoDB connection URI |
+| `ANTHROPIC_API_KEY` | Yes | Anthropic API key for Claude |
+| `UPWORK_CLIENT_ID` | Yes* | Upwork OAuth client ID |
+| `UPWORK_CLIENT_SECRET` | Yes* | Upwork OAuth client secret |
+| `UPWORK_CALLBACK_URL` | Yes* | Upwork OAuth callback URL |
+
+*Required only if using Upwork integration and proposal generation.

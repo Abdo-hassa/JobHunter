@@ -1,14 +1,12 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { TypeOrmModule } from '@nestjs/typeorm';
+import { MongooseModule } from '@nestjs/mongoose';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { UpworkModule } from './upwork/upwork.module';
 import { ProposalsModule } from './proposals/proposals.module';
-import { User } from './users/user.entity';
-import { Proposal } from './proposals/proposal.entity';
 
 @Module({
   controllers: [AppController],
@@ -18,15 +16,14 @@ import { Proposal } from './proposals/proposal.entity';
       isGlobal: true,
       envFilePath: '.env',
     }),
-    TypeOrmModule.forRootAsync({
+    MongooseModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        type: 'sqlite',
-        database: configService.get<string>('DB_PATH', './hunter.sqlite'),
-        entities: [User, Proposal],
-        synchronize: configService.get<string>('NODE_ENV') !== 'production',
-        logging: configService.get<string>('NODE_ENV') === 'development',
+        uri: configService.get<string>(
+          'MONGODB_URI',
+          'mongodb://localhost:27017/jobhunter',
+        ),
       }),
     }),
     AuthModule,
